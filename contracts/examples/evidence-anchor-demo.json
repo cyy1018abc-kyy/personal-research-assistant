@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "anchor_id": "anc_demo_01",
+  "project_id": "prj_demo",
+  "source_version_id": "sv_demo_01",
+  "parse_revision_id": "parse_demo_01",
+  "block_id": "block_demo_07",
+  "span": {"start": 0, "end": 14},
+  "quote": "版本2.1支持本地嵌入模型。",
+  "quote_sha256": "50ecc3a9015b166e139c0b0f28ecc1ffc5524b97f5aca2d067cebfa43afcca7b",
+  "locator": {
+    "kind": "pdf_page",
+    "page_index": 6,
+    "display_page_label": null
+  },
+  "quality_flags": []
+}

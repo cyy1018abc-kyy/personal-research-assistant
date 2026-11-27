@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:personal-research:evidence-anchor:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "anchor_id", "project_id", "source_version_id",
+    "parse_revision_id", "block_id", "span", "quote", "quote_sha256",
+    "locator", "quality_flags"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "anchor_id": {"type": "string", "minLength": 1},
+    "project_id": {"type": "string", "minLength": 1},
+    "source_version_id": {"type": "string", "minLength": 1},
+    "parse_revision_id": {"type": "string", "minLength": 1},
+    "block_id": {"type": "string", "minLength": 1},
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": {"type": "integer", "minimum": 0},
+        "end": {"type": "integer", "minimum": 1}
+      }
+    },
+    "quote": {"type": "string", "minLength": 1},
+    "quote_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "locator": {
+      "oneOf": [
+        {"$ref": "#/$defs/pdfLocator"},
+        {"$ref": "#/$defs/textLocator"},
+        {"$ref": "#/$defs/webLocator"}
+      ]
+    },
+    "quality_flags": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": ["ocr_text", "low_ocr_quality", "table_context_required", "source_map_incomplete"]
+      }
+    }
+  },
+  "$defs": {
+    "pdfLocator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "page_index", "display_page_label"],
+      "properties": {
+        "kind": {"const": "pdf_page"},
+        "page_index": {"type": "integer", "minimum": 0},
+        "display_page_label": {"type": ["string", "null"]}
+      }
+    },
+    "textLocator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "block_ordinal"],
+      "properties": {
+        "kind": {"const": "text_block"},
+        "block_ordinal": {"type": "integer", "minimum": 0},
+        "display_line_start": {"type": "integer", "minimum": 1}
+      }
+    },
+    "webLocator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "snapshot_object_id", "block_ordinal"],
+      "properties": {
+        "kind": {"const": "web_snapshot"},
+        "snapshot_object_id": {"type": "string", "minLength": 1},
+        "block_ordinal": {"type": "integer", "minimum": 0},
+        "heading_path": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}
