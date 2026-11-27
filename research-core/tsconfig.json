@@ -1,0 +1,16 @@
+{
+  // 源码与测试均以 .ts 相对导入说明符书写：Node 原生类型剥离运行 .ts 时按真实路径解析；
+  // tsc 构建时由 rewriteRelativeImportExtensions 把输出中的 .ts 重写为 .js（dist/）。
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "rewriteRelativeImportExtensions": true,
+    // Node 原生运行只做类型剥离（不含 enum、namespace 等不可擦除语法），源码保持可直接运行。
+    "erasableSyntaxOnly": true,
+    "rootDir": ".",
+    "outDir": "dist"
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts"]
+}

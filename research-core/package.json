@@ -1,0 +1,19 @@
+{
+  "name": "@personal-research-assistant/research-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Research Core 基础不变量工具：码点 span、引文 hash、锚点跨字段校验与错误码（v0.2 §12 P0/P3 代码侧第一步）",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "build": "tsc"
+  },
+  "engines": {
+    "node": ">=23.6"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0",
+    "@types/node": "^24.0.0"
+  }
+}
