@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "display_name": "我的技术研究助理",
+  "specialization": "research_and_knowledge",
+  "primary_workflow": "topic_comparison",
+  "enabled_workflows": ["document_reading", "topic_comparison"],
+  "preferences": {
+    "language": "zh-CN",
+    "output_format": "markdown",
+    "detail_level": "balanced",
+    "answer_order": "conclusion_then_evidence",
+    "clarification": "only_when_material"
+  },
+  "research_requirements": {
+    "citations_required": true,
+    "distinguish_inference": true,
+    "show_evidence_gaps": true
+  },
+  "source_preferences": {
+    "source_types": ["public_web", "user_provided_documents"],
+    "collection_labels": []
+  },
+  "data_handling_intent": {
+    "starter_trial": "public_sample_only",
+    "private_material_in_setup_chat": false,
+    "future_runtime": "local_private",
+    "provider_fallback": "no_automatic_cloud_fallback"
+  },
+  "requested_capabilities": ["evidence_report"],
+  "runtime_binding_status": "unbound"
+}

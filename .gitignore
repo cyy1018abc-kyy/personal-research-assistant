@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+data/
+private/
+runtime/
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
+*.log
+__pycache__/
+.venv/
+node_modules/
+dist/
+.DS_Store
+Thumbs.db

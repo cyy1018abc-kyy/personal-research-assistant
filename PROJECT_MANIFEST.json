@@ -1,0 +1,21 @@
+{
+  "manifest_version": "1.0",
+  "project": "personal-research-assistant",
+  "stage": "design_and_conversation_prototype",
+  "entrypoints": {
+    "human": "README.md",
+    "chat_onboarding": "CHAT_START.md",
+    "architecture": "docs/ARCHITECTURE.md",
+    "coding_agent": "AGENTS.md"
+  },
+  "profile": {
+    "example": "profiles/example.json",
+    "schema_available": false,
+    "protocol_status": "draft"
+  },
+  "samples": ["samples/STARTER.md"],
+  "provided_materials": ["chat_onboarding_guide", "profile_example", "public_simulated_trial", "architecture_design"],
+  "planned_components": ["profile_schema", "workflow_templates", "openclaw_adapter", "research_core", "local_setup_ui"],
+  "runtime_implemented": false,
+  "automatic_installation": false
+}
