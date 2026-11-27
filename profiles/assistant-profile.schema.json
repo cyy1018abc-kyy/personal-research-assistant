@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:personal-research-assistant:assistant-profile:1",
+  "title": "AssistantProfile",
+  "description": "个人研究助理的可携带配置档案（v0.3 §7 最小结构）。配置是一份意图声明：描述用户的研究方向、工作流、输出偏好与数据处理意图，不是跨平台可执行的系统提示，也不授予文件访问权、凭据或任何运行权限；Profile 不含凭据、路径或 API key。跨字段约束：primary_workflow 必须属于 enabled_workflows，该约束依赖动态成员关系，JSON Schema 无法表达，由 profiles/tools/validate-profile.mjs 执行。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "display_name",
+    "specialization",
+    "primary_workflow",
+    "enabled_workflows",
+    "preferences",
+    "research_requirements",
+    "source_preferences",
+    "data_handling_intent",
+    "requested_capabilities",
+    "runtime_binding_status"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "配置协议版本，当前为 1.0。导入时据此判断兼容性。"
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "助理显示名称，非空字符串，用户可随时修改。"
+    },
+    "specialization": {
+      "type": "string",
+      "const": "research_and_knowledge",
+      "description": "专业方向。首版唯一取值：研究与知识管理。"
+    },
+    "primary_workflow": {
+      "type": "string",
+      "enum": ["document_reading", "topic_comparison", "topic_research"],
+      "description": "主工作流：document_reading（资料阅读）、topic_comparison（技术比较）、topic_research（专题研究，含跨资料问答）。必须属于 enabled_workflows；该跨字段约束由 profiles/tools/validate-profile.mjs 执行。"
+    },
+    "enabled_workflows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": ["document_reading", "topic_comparison", "topic_research"]
+      },
+      "description": "启用的研究工作流，至少一项；primary_workflow 必须是其中之一。"
+    },
+    "preferences": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["language", "output_format", "detail_level", "answer_order", "clarification"],
+      "properties": {
+        "language": {
+          "type": "string",
+          "minLength": 1,
+          "description": "输出语言偏好，示例 \"zh-CN\"（中文）。"
+        },
+        "output_format": {
+          "type": "string",
+          "enum": ["markdown"],
+          "description": "输出格式。首版仅支持 markdown。"
+        },
+        "detail_level": {
+          "type": "string",
+          "enum": ["concise", "balanced", "detailed"],
+          "description": "回答详略：concise（简短结论）、balanced（适中）、detailed（详细报告）。"
+        },
+        "answer_order": {
+          "type": "string",
+          "enum": ["conclusion_then_evidence", "evidence_then_conclusion"],
+          "description": "回答顺序：conclusion_then_evidence（先结论后证据）、evidence_then_conclusion（先证据后结论）。"
+        },
+        "clarification": {
+          "type": "string",
+          "enum": ["only_when_material", "ask_upfront"],
+          "description": "追问方式：only_when_material（仅当缺失信息影响方向时追问）、ask_upfront（先问清关键信息再执行）。"
+        }
+      }
+    },
+    "research_requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["citations_required", "distinguish_inference", "show_evidence_gaps"],
+      "properties": {
+        "citations_required": {
+          "const": true,
+          "description": "关键事实必须带资料引用。核心证据约束，固定为 true，用户不能通过个性化关闭。"
+        },
+        "distinguish_inference": {
+          "const": true,
+          "description": "明确区分事实、推断和建议。核心证据约束，固定为 true。"
+        },
+        "show_evidence_gaps": {
+          "const": true,
+          "description": "明确呈现资料未回答的问题与证据缺口。核心证据约束，固定为 true。"
+        }
+      }
+    },
+    "source_preferences": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_types", "collection_labels"],
+      "properties": {
+        "source_types": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["public_web", "user_provided_documents", "local_library"]
+          },
+          "description": "计划使用的资料类型：public_web（公开网页）、user_provided_documents（用户主动提供的文档）、local_library（本地资料库）。只声明意图，不产生任何访问权限；local_library 需在目标环境完成绑定后方可使用。"
+        },
+        "collection_labels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "用户自定义的描述性收藏标签，仅用于说明资料组织偏好；不是文件路径、目录句柄或访问授权，实际资料连接在目标环境导入时完成。"
+        }
+      }
+    },
+    "data_handling_intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["starter_trial", "private_material_in_setup_chat", "future_runtime", "provider_fallback"],
+      "properties": {
+        "starter_trial": {
+          "type": "string",
+          "enum": ["public_sample_only"],
+          "description": "首次试用方式。首版仅允许 public_sample_only：只用项目提供的公开样例。"
+        },
+        "private_material_in_setup_chat": {
+          "type": "boolean",
+          "description": "配置对话中是否处理私人资料正文。false 表示首次配置对话不接触私人正文。"
+        },
+        "future_runtime": {
+          "type": "string",
+          "enum": ["local_private", "undecided", "authorized_cloud"],
+          "description": "未来运行环境期望：local_private（本地私有）、undecided（尚未决定）、authorized_cloud（授权云环境）。只表示期望，不证明当前聊天内容只在本地处理。"
+        },
+        "provider_fallback": {
+          "type": "string",
+          "enum": ["no_automatic_cloud_fallback", "explicit_grant_only"],
+          "description": "处理方回退策略：no_automatic_cloud_fallback（不自动回退到云端处理）、explicit_grant_only（仅在用户显式授权时允许）。"
+        }
+      }
+    },
+    "requested_capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["evidence_report"]
+      },
+      "description": "请求使用的能力。首版仅提供 evidence_report（带引用、推断区分与证据缺口的研究报告）；扩展能力需同步更新 PROJECT_MANIFEST.json 与配置协议。声明能力不代表已实现或已安装。"
+    },
+    "runtime_binding_status": {
+      "type": "string",
+      "enum": ["unbound", "bound", "revoked"],
+      "description": "运行绑定状态：unbound（未绑定）、bound（已绑定）、revoked（已撤销）。聊天生成的配置保持 unbound；只有目标宿主可写 bound。"
+    }
+  }
+}

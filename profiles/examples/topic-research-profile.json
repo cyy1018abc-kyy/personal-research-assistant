@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0",
+  "display_name": "专题研究助理",
+  "specialization": "research_and_knowledge",
+  "primary_workflow": "topic_research",
+  "enabled_workflows": ["document_reading", "topic_comparison", "topic_research"],
+  "preferences": {
+    "language": "zh-CN",
+    "output_format": "markdown",
+    "detail_level": "detailed",
+    "answer_order": "conclusion_then_evidence",
+    "clarification": "ask_upfront"
+  },
+  "research_requirements": {
+    "citations_required": true,
+    "distinguish_inference": true,
+    "show_evidence_gaps": true
+  },
+  "source_preferences": {
+    "source_types": ["public_web", "local_library"],
+    "collection_labels": ["行业报告", "会议论文"]
+  },
+  "data_handling_intent": {
+    "starter_trial": "public_sample_only",
+    "private_material_in_setup_chat": false,
+    "future_runtime": "local_private",
+    "provider_fallback": "no_automatic_cloud_fallback"
+  },
+  "requested_capabilities": ["evidence_report"],
+  "runtime_binding_status": "unbound"
+}
