@@ -37,7 +37,7 @@
 
 拟议运行架构采用 OpenClaw 作为交互与主 Agent 底座，Research Core 管理资料、证据、任务和报告验证。该架构仍需适配验证。
 
-详见 [架构与路线图](docs/ARCHITECTURE.md)。
+详见 [架构与路线图](docs/ARCHITECTURE.md) 与 [完整设计和研究文档索引](docs/README.md)。
 
 ## 仓库导航
 
@@ -48,6 +48,7 @@
 | [profiles/example.json](profiles/example.json) | 不含凭据和私有正文的配置示例 |
 | [samples/STARTER.md](samples/STARTER.md) | 可直接复制的模拟资料与首个任务 |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 产品边界、研究内核和实施路线 |
+| [docs/README.md](docs/README.md) | 全部架构、30 天计划、完整蓝图与研究资料索引 |
 | [AGENTS.md](AGENTS.md) | 面向编程智能体的维护说明 |
 
 ## 下一步

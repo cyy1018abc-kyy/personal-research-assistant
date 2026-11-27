@@ -1,0 +1,109 @@
+{
+  "catalog_version": "1.0",
+  "published_at": "2026-11-27",
+  "purpose": "Public project design and historical research archive; not an implementation status registry.",
+  "documents": [
+    {
+      "path": "design/research-assistant-architecture-v0.1.md",
+      "title": "架构设计 v0.1：总体方案",
+      "kind": "design",
+      "source_filename": "research-assistant-architecture-v0.1.md",
+      "source_sha256": "58d6121594feb501bebe08c6f63a83cc9534d29496e55d0bdaeae252b669b1f0",
+      "published_sha256": "0891283eaa7bdb57958f8b6ba16aa8218011ab4d2255341ed495954358157a81",
+      "status": "archived_design",
+      "publication_changes": [
+        "public_archive_notice",
+        "private_entry_removal_if_present",
+        "markdown_formatting"
+      ]
+    },
+    {
+      "path": "design/research-assistant-architecture-v0.2.md",
+      "title": "详细方案 v0.2：证据与接口",
+      "kind": "design",
+      "source_filename": "research-assistant-architecture-v0.2.md",
+      "source_sha256": "02b88291125a7fbd8295ef69c4236ef46e3e42acd2a15c26b691c1072a7c11e6",
+      "published_sha256": "26b1acd8f7a48c480869a5ac01dd1d038699e3d670fa18b4dcd17bf21c5f9408",
+      "status": "archived_design",
+      "publication_changes": [
+        "public_archive_notice",
+        "private_entry_removal_if_present",
+        "markdown_formatting"
+      ]
+    },
+    {
+      "path": "design/research-assistant-architecture-v0.3.md",
+      "title": "上手设计 v0.3：普通聊天配置",
+      "kind": "design",
+      "source_filename": "research-assistant-architecture-v0.3.md",
+      "source_sha256": "3d1ef7419e1c0ddf46d95628d8fd7adea8fe65ca35ebfea92e99188d6885fad8",
+      "published_sha256": "b030e088228d0d32ab67aac39158795de0009edc31549b5f136ce6e33c2c1972",
+      "status": "archived_design",
+      "publication_changes": [
+        "public_archive_notice",
+        "private_entry_removal_if_present",
+        "markdown_formatting"
+      ]
+    },
+    {
+      "path": "planning/research-assistant-30-day-design-plan-v1.0.md",
+      "title": "30 天完整设计计划 v1.0",
+      "kind": "planning",
+      "source_filename": "research-assistant-30-day-design-plan-v1.0.md",
+      "source_sha256": "b3450135424242b5dc5d72ba0ed7d80c9a4c4e53a1c3af5f4f3071bbe369e5b3",
+      "published_sha256": "da42ec2307cb35289563d0f06da057717fb5a7164a6c6ff9c1f83532decffeb2",
+      "status": "archived_design",
+      "publication_changes": [
+        "public_archive_notice",
+        "private_entry_removal_if_present",
+        "markdown_formatting"
+      ]
+    },
+    {
+      "path": "planning/research-assistant-complete-blueprint-and-pitfalls-v1.0.md",
+      "title": "完整方案、演进路线与难点清单 v1.0",
+      "kind": "planning",
+      "source_filename": "research-assistant-complete-blueprint-and-pitfalls-v1.0.md",
+      "source_sha256": "53bfbc3585865621e80dd869d067b250593cfea3dbbacba1adbc024349d76128",
+      "published_sha256": "c1538abe59c4cf8503299c727a93d2ed2d52b0927037524e7398897b14a27ae1",
+      "status": "archived_design",
+      "publication_changes": [
+        "public_archive_notice",
+        "private_entry_removal_if_present",
+        "markdown_formatting"
+      ]
+    },
+    {
+      "path": "research/private-assistant-open-source-research-2026-11-27.md",
+      "title": "个人 AI 助理本地私有化方案：GitHub 开源项目深度研究",
+      "kind": "research",
+      "source_filename": "个人 AI 助理本地私有化方案：GitHub 开源项目深度研究",
+      "source_sha256": "8c6aea475a764dcb37f5323549f72e77e13afef325bcaa59c03fc806f39f7728",
+      "published_sha256": "a25b91e510ffab309f692c12930b6ed0c4819a5ea5b9a5f74cd479dbb591e24f",
+      "status": "historical_research",
+      "publication_changes": [
+        "public_archive_notice",
+        "private_entry_removal_if_present",
+        "markdown_formatting",
+        "citation_groups_to_markdown_footnotes"
+      ],
+      "source_link_count": 55
+    },
+    {
+      "path": "research/github-agent-projects-research-2026-11-27.md",
+      "title": "过去十二个月 GitHub 智能体搭建项目深度研究报告",
+      "kind": "research",
+      "source_filename": "过去十二个月 GitHub 智能体搭建项目深度研究报告",
+      "source_sha256": "dde0cf96340c863052bd390b13d8128a54b571b8abf7b0f317c8ff2d9cc48734",
+      "published_sha256": "37ae170cea68323a5672d72db3e362853dbbe4a7bf03d2c3e0e21be8934a7285",
+      "status": "historical_research",
+      "publication_changes": [
+        "public_archive_notice",
+        "private_entry_removal_if_present",
+        "markdown_formatting",
+        "citation_groups_to_markdown_footnotes"
+      ],
+      "source_link_count": 73
+    }
+  ]
+}
