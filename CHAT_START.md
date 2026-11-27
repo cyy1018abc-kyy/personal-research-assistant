@@ -34,13 +34,15 @@
 
 有文件输出能力时，实际生成配置和使用说明；没有时给出可复制的 JSON 和文字。不要伪造下载链接。
 
-完整配置 Schema 尚未提供。纯文字检查标为 self_checked；只有真实程序校验才可标为 program_validated，并说明校验范围。
+配置结构以 profiles/assistant-profile.schema.json 为准，可用 `node profiles/tools/validate-profile.mjs <文件...>` 做程序校验；仅通过结构与跨字段检查时才可标为 program_validated，并说明校验范围。语义内容未经程序核验，相关检查仍标为 self_checked。
 
 ## 带用户完成一个公开样例
 
 读取 samples/STARTER.md；无法读取时请用户复制其中资料。比较三个维度、给出有条件建议，并指出至少一个未被资料回答的问题。
 
 关键事实引用资料编号与段落，如 [A§2]。保留版本和默认配置条件；不要把支持本地 embedding 推导为整条系统已能完全离线。推断和建议明确标注。
+
+自检时可对照 samples/expected-results.md 的预期结果；先产出自己的回答再逐条核对，不照抄预期结论。
 
 试用结果应反映用户选定的报告长度和结构。没有实际执行样例，就不要标为试用通过。
 

@@ -2,7 +2,7 @@
 
 通过普通聊天配置适合自己的研究与知识管理助理。
 
-**当前阶段：设计与对话流程原型。** 本仓库提供上手说明、配置示例、公开样例和架构设计；本地运行服务、图形化导入向导与 OpenClaw 适配尚未实现。
+**当前阶段：设计、契约冻结与对话流程原型。** 本仓库提供上手说明、配置 Schema、工作流模板、公开样例、P0 契约文档与研究内核基础工具（码点引用校验，附测试）；本地运行服务、图形化导入向导与 OpenClaw 适配尚未实现。
 
 ## 从这里开始
 
@@ -45,14 +45,21 @@
 | --- | --- |
 | [CHAT_START.md](CHAT_START.md) | 普通聊天的配置与试用流程 |
 | [PROJECT_MANIFEST.json](PROJECT_MANIFEST.json) | 当前入口、能力和实现状态 |
+| [profiles/assistant-profile.schema.json](profiles/assistant-profile.schema.json) | 专属配置的结构约束与校验规则 |
 | [profiles/example.json](profiles/example.json) | 不含凭据和私有正文的配置示例 |
+| [onboarding/](onboarding/) | 三问流程与完成状态说明 |
+| [workflows/research/](workflows/research/) | 资料阅读、技术比较、专题研究模板 |
 | [samples/STARTER.md](samples/STARTER.md) | 可直接复制的模拟资料与首个任务 |
+| [samples/expected-results.md](samples/expected-results.md) | 样例预期结果与自检对照 |
+| [contracts/](contracts/) | P0 契约冻结：锚点 Schema、对象字典、错误码与接口清单 |
+| [research-core/](research-core/) | 研究内核基础工具（码点引用校验，附测试） |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 产品边界、研究内核和实施路线 |
 | [docs/README.md](docs/README.md) | 全部架构、30 天计划、完整蓝图与研究资料索引 |
+| [docs/design/](docs/design/) | 设计文档 v0.1–v0.3 归档全文 |
 | [AGENTS.md](AGENTS.md) | 面向编程智能体的维护说明 |
 
 ## 下一步
 
-先验证首页与首次对话是否易于理解，完善配置 Schema 和三个工作流模板，再实现本地导入与运行绑定。
+配置 Schema、三个工作流模板与 P0 契约文档已就位。接下来：邀请首用者检验对话上手流程；验证 OpenClaw 适配（P1）；实现资料导入、证据关系与带引用报告的最小闭环（P2–P4）。
 
 欢迎通过 Issues 反馈上手中断的位置、希望改善的工作流和配置迁移需求。请使用模拟资料描述问题，不在公开 Issue 中附上凭据或私人文档。

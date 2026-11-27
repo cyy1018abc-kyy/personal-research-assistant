@@ -1,6 +1,6 @@
 # Project guidance
 
-This repository is a design and conversational-onboarding prototype for a personal research assistant. Start with README.md, CHAT_START.md, PROJECT_MANIFEST.json, and docs/ARCHITECTURE.md.
+This repository is a design and conversational-onboarding prototype for a personal research assistant. Start with README.md, CHAT_START.md, PROJECT_MANIFEST.json, and docs/ARCHITECTURE.md. Frozen contract artifacts live under contracts/ and docs/contracts/; versioned design documents live under docs/design/.
 
 ## Scope
 
@@ -16,7 +16,7 @@ This repository is a design and conversational-onboarding prototype for a person
 - Resolve relative file links and manifest paths against the repository.
 - JSON examples must parse. A profile's primary workflow must be enabled; unbound examples must not claim a running instance.
 - Starter materials are fictional, project-authored examples. Keep them clearly labeled and avoid factual claims about real products.
-- No build or application test command is currently available. Use checks appropriate to actual changes and report their limits.
+- Available checks: `node profiles/tools/validate-profile.mjs <profile.json ...>` validates profile structure and cross-field rules; in `research-core/`, `npm install && npm run typecheck && npm test` runs the codepoint span, quote-hash, and anchor checks (requires Node 22+ for native TypeScript). JSON Schema files use Draft 2020-12; ajv-cli does not support that draft, so validate with ajv v8 (`ajv/dist/2020`) when needed. Use checks appropriate to each change and report their limits.
 
 ## Publishing
 
