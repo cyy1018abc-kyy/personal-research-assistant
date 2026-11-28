@@ -53,13 +53,21 @@
       "codepoint_span_utilities",
       "quote_hash_verification",
       "anchor_cross_field_checks",
-      "error_codes"
+      "error_codes",
+      "sqlite_schema_full_object_dictionary",
+      "content_object_store",
+      "source_ingestion",
+      "canonical_serialization",
+      "claim_revision_and_evidence_rules",
+      "dependency_dag_checks",
+      "snapshot_seal_and_revoke",
+      "report_tree_validation_and_citation_manifest"
     ],
     "not_implemented": [
-      "database",
-      "services",
-      "research_snapshot",
-      "validation_service",
+      "validation_service_v0_v4",
+      "operations_idempotency_layer",
+      "storage_wiring_for_evidence_logic",
+      "retrieval_service",
       "openclaw_adapter"
     ],
     "check_command": "npm install && npm run typecheck && npm test"
