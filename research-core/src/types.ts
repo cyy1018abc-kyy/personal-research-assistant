@@ -356,3 +356,46 @@ export interface ValidationRun {
   input_hashes: Record<string, string>;
   created_at: string;
 }
+
+/** 验证政策规格（§6.3/§6.4）：关键问题与关键结论在任务规格中预先声明，
+ *  模型不能在验证失败后自行取消其关键地位；政策版本随对象一起版本化（§10）。 */
+export interface ValidationPolicySpec {
+  validation_policy_id: string;
+  policy: 'exploratory' | 'standard' | 'reviewed';
+  key_question_ids: string[];
+  key_claim_revision_ids: string[];
+}
+
+// ---------------------------------------------------------------------------
+// 操作账本（§7.4/§8.1，与 schema.ts operation 表一致）。
+// ---------------------------------------------------------------------------
+
+/** 操作状态（§8.2 operation.inspect）。 */
+export type OperationStatus =
+  | 'accepted'
+  | 'running'
+  | 'succeeded'
+  | 'failed'
+  | 'reconciling'
+  | 'cancelled';
+
+/**
+ * Operation 记录（§7.4/§8.1）：operation 表无 task_id 列，任务关联保存在 intent 载荷中。
+ * intent_hash 基于版本化的规范化业务字段计算，排除 request_id 等传输噪声；
+ * 相同幂等键和同语义请求返回既有 operation_id，相同键但参数变化返回 IDEMPOTENCY_CONFLICT。
+ */
+export interface OperationRecord {
+  project_id: string;
+  operation_id: string;
+  operation_kind: string;
+  idempotency_key: string;
+  intent_hash: string;
+  status: OperationStatus;
+  /** 作业租约代际：取消或改变相关输入时递增，使迟到回执失效（A22）。 */
+  lease_generation: number;
+  attempt: number;
+  /** 结果回执（JSON，形状未冻结）；外部动作结果不明时先进入 reconciling（A24）。 */
+  receipt?: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+}
