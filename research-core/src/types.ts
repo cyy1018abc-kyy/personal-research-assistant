@@ -1,7 +1,6 @@
-// 类型镜像：权威契约是 contracts/schemas/ 目录（由设计文档冻结的 JSON Schema 承载，
-// 见 docs/design/research-assistant-architecture-v0.2.md 附录 A 及后续契约工程），
+// 类型镜像：权威契约是 contracts/schemas/（JSON Schema）与 docs/contracts/（对象字典、
+// 错误码、报告节点、接口清单），源自 docs/design/research-assistant-architecture-v0.2.md。
 // 本文件只是代码镜像。两处不一致时以权威契约为准，并同步修订本文件。
-// 当前仓库尚未建立 contracts/schemas/，冻结前以 v0.2 附录 A 为准。
 //
 // 字段命名与附录 A schema 保持一致（snake_case），便于对象直接对应 JSON 记录。
 
@@ -100,15 +99,259 @@ export interface ClaimScope {
 }
 
 /**
- * ClaimRevision 最小镜像（§4.2）：Claim 是逻辑身份，ClaimRevision 是特定措辞和范围；
- * 修改 statement、scope 或 kind 必须创建新修订，旧证据判断不能自动继承为已通过。
- * task_id、question_id、authored_by、created_at 等其余字段待契约工程冻结后补充。
+ * ClaimRevision（§4.2，字段口径见 docs/contracts/object-dictionary.md）：Claim 是逻辑身份，
+ * ClaimRevision 是特定措辞和范围；修改 statement、scope 或 kind 必须创建新修订，
+ * 旧证据判断不能自动继承为已通过（A14）。epistemic_status 由规则计算，不由模型直接指定。
  */
 export interface ClaimRevision {
+  claim_id: string;
   claim_revision_id: string;
+  project_id: string;
+  task_id: string;
+  question_id: string;
   statement: string;
   kind: ClaimKind;
   scope: ClaimScope;
   epistemic_status: EpistemicStatus;
   freshness_status: FreshnessStatus;
+  /** 候选产生方式与时间（§4.2）：模型输出视为候选输入，由宿主登记。 */
+  authored_by: string;
+  created_at: string;
+  /** 被更新的修订取代时指向新修订；不原地改语义（§10）。 */
+  superseded_by?: string;
+}
+
+// ---------------------------------------------------------------------------
+// 以下为 Wave 2 冻结的共享契约类型（依据 docs/contracts/object-dictionary.md 与 v0.2）。
+// ---------------------------------------------------------------------------
+
+/** 复核记录（§4.3）：judgement 为复核者的文字判断；同模型再次输出“正确”不能作为独立证据。 */
+export interface ReviewRecord {
+  review_id: string;
+  project_id: string;
+  subject_type: 'evidence_link_revision' | 'claim_revision' | 'report_revision';
+  subject_revision_id: string;
+  judgement: string;
+  method: ReviewMethod;
+  reviewer_build: string;
+  /** 被复核输入的确定性 hash，绑定复核对象（§4.3）。 */
+  input_hash: string;
+  rationale: string;
+  reviewed_at: string;
+  result: ReviewResult;
+}
+
+/** 推断依赖类型（§4.4）。 */
+export type DependencyType = 'premise' | 'derivation' | 'qualification';
+
+/** 推断依赖（§4.4）：有向无环；写入前检查项目范围、修订存在性、自引用和环（A13）。 */
+export interface ClaimDependency {
+  claim_dependency_id: string;
+  project_id: string;
+  parent_claim_revision_id: string;
+  child_claim_revision_id: string;
+  dependency_type: DependencyType;
+  /** 推导说明：依赖关系必须为显式保存，不凭报告正文里的引用文字推测（§3.4）。 */
+  rationale: string;
+  created_at: string;
+}
+
+/** EvidenceLinkRevision（§4.3）：绑定一个 claim_revision 与一组锚点的候选关系。 */
+export interface EvidenceLinkRevision {
+  evidence_link_revision_id: string;
+  project_id: string;
+  claim_revision_id: string;
+  anchor_ids: string[];
+  relation: EvidenceRelation;
+  authored_by: string;
+  created_at: string;
+}
+
+/** 快照状态（§5.1）：资料删除、权限撤回可将旧快照标记 revoked，并禁止继续交付。 */
+export type SnapshotState = 'draft' | 'sealed' | 'revoked';
+
+/** 研究快照（§5.1）：固定本次研究输入与选中修订集合；seal 时生成确定性 manifest hash。
+ *  快照用于复现本次输入，不承诺 LLM 在相同输入下逐字生成相同结果。 */
+export interface ResearchSnapshot {
+  snapshot_id: string;
+  project_id: string;
+  task_id: string;
+  state: SnapshotState;
+  task_spec_revision: string;
+  question_ids: string[];
+  source_version_ids: string[];
+  parse_revision_ids: string[];
+  claim_revision_ids: string[];
+  evidence_link_revision_ids: string[];
+  review_record_ids: string[];
+  claim_dependency_ids: string[];
+  retrieval_config?: Record<string, string | number | boolean>;
+  validation_policy_id: string;
+  policy_epoch: string;
+  sealed_manifest_hash?: string;
+  sealed_at?: string;
+  revoked_reason?: string;
+}
+
+/** 报告树节点（§6.1 / docs/contracts/report-nodes.md）：先结构化，再渲染。
+ *  事实节点的核心措辞取自登记的结论修订；Renderer 不能扩充事实表述。 */
+export interface HeadingNode {
+  node_id: string;
+  type: 'heading';
+  text: string;
+}
+
+export interface ConnectiveNode {
+  node_id: string;
+  type: 'connective';
+  text: string;
+}
+
+export interface FactNode {
+  node_id: string;
+  type: 'fact';
+  claim_revision_id: string;
+  evidence_link_revision_ids: string[];
+}
+
+export interface InferenceNode {
+  node_id: string;
+  type: 'inference';
+  claim_revision_id: string;
+  dependency_ids: string[];
+}
+
+export interface RecommendationNode {
+  node_id: string;
+  type: 'recommendation';
+  claim_revision_id: string;
+}
+
+export interface ConflictNode {
+  node_id: string;
+  type: 'conflict';
+  /** 相互冲突的结论（至少两个），报告中呈现分歧而非单选一方（§6.1）。 */
+  claim_revision_ids: string[];
+  evidence_link_revision_ids: string[];
+}
+
+export interface GapNode {
+  node_id: string;
+  type: 'gap';
+  question_id: string;
+  reason: string;
+}
+
+export interface TableColumn {
+  key: string;
+  label: string;
+  unit?: string;
+}
+
+/** 表格单元：承载事实的单元必须关联结论修订（§6.1 表格行）。 */
+export interface TableCell {
+  key: string;
+  value: string;
+  claim_revision_id?: string;
+  evidence_link_revision_ids?: string[];
+}
+
+export interface TableNode {
+  node_id: string;
+  type: 'table';
+  caption?: string;
+  columns: TableColumn[];
+  rows: TableCell[][];
+}
+
+export type ReportNode =
+  | HeadingNode
+  | ConnectiveNode
+  | FactNode
+  | InferenceNode
+  | RecommendationNode
+  | ConflictNode
+  | GapNode
+  | TableNode;
+
+export interface ReportTree {
+  schema_version: '1.0';
+  snapshot_id: string;
+  nodes: ReportNode[];
+}
+
+/** 引用清单条目（§6.2）：编号属于报告修订，不作为全局身份。 */
+export interface CitationEntry {
+  number: number;
+  claim_revision_id: string;
+  evidence_link_revision_ids: string[];
+  anchor_ids: string[];
+  source_version_ids: string[];
+}
+
+export interface CitationManifest {
+  schema_version: '1.0';
+  report_revision_id: string;
+  entries: CitationEntry[];
+}
+
+/** 交付状态与复核等级（§6.4）：两者分开保存，没有单一的“绝对可信”开关。 */
+export type DeliveryStatus = 'draft' | 'delivered_complete' | 'delivered_partial' | 'blocked';
+export type ReviewLevel = 'model_assisted' | 'human_reviewed_scoped';
+
+/** 报告修订（§6.2）：验证记录必须绑定这些精确输入。 */
+export interface ReportRevision {
+  report_revision_id: string;
+  project_id: string;
+  snapshot_id: string;
+  tree_hash: string;
+  citation_manifest_hash: string;
+  artifact_hash?: string;
+  validation_policy_id: string;
+  validation_run_id?: string;
+  delivery_status: DeliveryStatus;
+  review_level: ReviewLevel;
+}
+
+/** 验证层级（§6.3）：V0/V1/V4 失败硬阻断，不能降级为警告。 */
+export type ValidationLayer = 'V0' | 'V1' | 'V2' | 'V3' | 'V4';
+
+export type ValidationSeverity = 'blocks_delivery' | 'blocks_complete_delivery' | 'warning';
+
+/** 受限修复动作枚举（§6.5）：验证器只返回问题，不自行扩大资料权限或关闭检查项。 */
+export type RepairAction =
+  | 'repair_anchor'
+  | 'revise_claim'
+  | 'add_evidence'
+  | 'resolve_scope'
+  | 'show_conflict'
+  | 'mark_gap'
+  | 'rerender'
+  | 'reauthorize';
+
+/** ValidationFinding（§6.5）：语义发现另存 method 与 reviewer_build。 */
+export interface ValidationFinding {
+  code: string;
+  layer: ValidationLayer;
+  severity: ValidationSeverity;
+  target_type: string;
+  target_revision_id: string;
+  message: string;
+  repair_action: RepairAction;
+  evidence_refs: string[];
+  method?: ReviewMethod;
+  reviewer_build?: string;
+}
+
+/** ValidationRun（§6.5）：任何相关输入变动使旧验证不再适用于新报告（STALE_VALIDATION）。 */
+export interface ValidationRun {
+  validation_run_id: string;
+  project_id: string;
+  report_revision_id: string;
+  policy: 'exploratory' | 'standard' | 'reviewed';
+  layer_results: Record<ValidationLayer, string>;
+  findings: ValidationFinding[];
+  delivery_eligibility: 'complete' | 'partial_only' | 'blocked';
+  input_hashes: Record<string, string>;
+  created_at: string;
 }
