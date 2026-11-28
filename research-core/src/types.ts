@@ -125,20 +125,21 @@ export interface ClaimRevision {
 // 以下为 Wave 2 冻结的共享契约类型（依据 docs/contracts/object-dictionary.md 与 v0.2）。
 // ---------------------------------------------------------------------------
 
-/** 复核记录（§4.3）：judgement 为复核者的文字判断；同模型再次输出“正确”不能作为独立证据。 */
+/** 复核记录（§4.3）：judgement 为语义复核结果枚举，rationale 承载文字说明；
+ *  同模型再次输出“正确”不能作为独立证据。与 docs/contracts/object-dictionary.md 及
+ *  schema.ts 的单枚举 judgement 列口径一致。 */
 export interface ReviewRecord {
   review_id: string;
   project_id: string;
   subject_type: 'evidence_link_revision' | 'claim_revision' | 'report_revision';
   subject_revision_id: string;
-  judgement: string;
+  judgement: ReviewResult;
   method: ReviewMethod;
   reviewer_build: string;
   /** 被复核输入的确定性 hash，绑定复核对象（§4.3）。 */
   input_hash: string;
   rationale: string;
   reviewed_at: string;
-  result: ReviewResult;
 }
 
 /** 推断依赖类型（§4.4）。 */
