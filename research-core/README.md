@@ -1,23 +1,24 @@
 # research-core
 
-Research Core 的代码骨架：把设计文档中已冻结的基础不变量落成可运行、可测试的 TypeScript 工具与服务层基础。对应 docs/design/research-assistant-architecture-v0.2.md §12 工作包 P0（契约冻结）、P2（资料版本与解析）、P3（锚点与结论关系）、P4（研究快照与报告）的可代码化部分。
+Research Core 的基础实现：把设计文档中已冻结的基础不变量落成 TypeScript 工具与服务层模块。对应 docs/design/research-assistant-architecture-v0.2.md §12 工作包 P0（契约冻结）、P2（资料版本与解析）、P3（锚点与结论关系）、P4（研究快照与报告）和 P5（操作记录与恢复）的部分职责；不代表完整工作包或端到端系统已验收。
 
 ## 当前范围
 
-已实现并有测试覆盖：
+以下基础工具已有实现及对应测试文件：
 
 - 码点 span（§3.3）：`codePointLength` / `sliceByCodePoints` / `validateSpan`。span 一律按 Unicode 码点（左闭右开区间），不用 `String.length` 的 UTF-16 code unit 长度冒充码点长度；契约样本覆盖中文、代理项对（𝄞）、ZWJ emoji 序列、组合字符与孤立代理项。
 - 引文 hash（§3.3）：`sha256Hex` 按引文文本的 UTF-8 字节计算；`verifyQuoteAgainstBlock` 先校验 span，再要求 quote 与块切片严格相等（不自动 trim），最后重算 hash 比对，失败 reason 区分 `quote_mismatch` / `hash_mismatch`。
 - 锚点跨字段校验（§4.1、附录 A 末段）：`verifyAnchor` 执行 JSON Schema 无法表达的检查——span 范围、quote 等于块切片、quote_sha256 重算一致；失败抛 `ANCHOR_MISMATCH` 并携带 anchor_id、block_id。
 - 错误码（§8.3）：11 个错误码常量、retryable 标志（仅 STORAGE_BUSY 允许同幂等身份有界退避重试；RESULT_UNKNOWN 禁止盲目重放）与统一错误类型 `ResearchCoreError`。
 
-明确未实现（不要据此推断 Research Core 已存在）：
+模块范围：
 
-- 无数据库、无服务层、无 OpenClaw 插件、无网络调用；运行时零依赖，只使用 `node:crypto` 等内置模块。
-- 项目归属与版本链一致性（anchor 的 project_id / source_version_id / parse_revision_id / block_id 是否同链且在获准资料集内）属于服务层与快照封存检查（§10），不在本目录代码范围；`verifyAnchor` 对传入块文本只做确定性文本校验。
-- locator 结构、quality_flags 取值等结构校验由权威 JSON Schema（附录 A）与块解析结果管理，`src/types.ts` 只提供类型镜像。
+- P2 已实现 SQLite 存储、对象字典 DDL、内容对象库与资料摄入服务；P3/P4 已实现证据、依赖、快照及报告纯逻辑；P5 已实现操作记录与幂等模块。详见下文各节。
+- `verifyAnchor` 对传入块文本执行确定性文本校验；项目与版本链约束分别在 P2 组合键/外键及快照纯逻辑中检查。完整访问授权、验证服务与证据逻辑的持久化接线尚未完成，不能由单个锚点检查推断整个服务已验证。
+- locator 结构、quality_flags 等结构约束以已建立的 [证据锚点 Schema](../contracts/schemas/evidence-anchor.schema.json) 为准；`src/types.ts` 提供代码类型镜像，类型声明不等于运行时 Schema 校验。
+- 当前模块没有模型或网络调用，运行时使用 Node 内置模块（包括 `node:sqlite`）；OpenClaw 插件、完整 V0–V4 验证服务、检索服务和任务执行器尚未实现。
 
-契约关系：`contracts/schemas/`（后续建立）是权威契约，`src/types.ts` 是其代码镜像；当前仓库尚未建立该目录，冻结前以设计文档附录 A 为准。
+契约关系：已建立的 [contracts/schemas/](../contracts/schemas/) 是结构校验权威，语义与接口约定见 [docs/contracts/](../docs/contracts/)。版本化设计文档用于追溯设计依据，当前实现状态以代码及本说明为准。
 
 ## 命令
 
@@ -25,7 +26,7 @@ Research Core 的代码骨架：把设计文档中已冻结的基础不变量落
 
 - `npm install` — 安装 devDependencies（仅 typescript 与 @types/node）。
 - `npm run typecheck` — `tsc --noEmit`，零错误为通过。
-- `npm test` — `node --test "test/**/*.test.ts"`，由 Node 原生类型剥离直接运行 .ts 测试（需要 Node ≥ 23.6；已在 Node v26.5.1 验证，32 个用例全部通过）。不经过 build，dist/ 不参与测试。
+- `npm test` — `node --test "test/**/*.test.ts"`，由 Node 原生类型剥离直接运行 .ts 测试（需要 Node ≥ 23.6，与 package.json engines 一致）。覆盖引用基础工具、P2、P3/P4 与 P5；实际用例数量和通过情况以执行输出为准。不经过 build，dist/ 不参与测试。
 - `npm run build` — `tsc` 输出到 dist/；源码中的 `.ts` 相对导入说明符在产物中重写为 `.js`（`rewriteRelativeImportExtensions`）。dist/ 已被仓库 .gitignore 排除。
 
 运行环境说明：源码相对导入使用真实 `.ts` 扩展名（Node 运行 .ts 时不改写导入说明符，必须按真实路径解析）；tsconfig 同时启用 `rewriteRelativeImportExtensions` 保证 tsc 构建产物可用，`erasableSyntaxOnly` 保证源码只含 Node 类型剥离支持的可擦除语法。
@@ -41,7 +42,7 @@ Research Core 的代码骨架：把设计文档中已冻结的基础不变量落
 
 ## 存储与资料层（P2）
 
-对应 v0.2 §12 工作包 P2 的存储侧：SQLite 存储基础设施（`src/storage.ts`）、全量对象字典 DDL（`src/schema.ts`）、内容对象库（`src/content.ts`）与资料摄入服务（`src/sources.ts`）。本节范围使上文“明确未实现”中的“无数据库、无服务层”在本层职责内不再成立；业务服务仍以本目录实现的边界为准。
+对应 v0.2 §12 工作包 P2 的存储侧：SQLite 存储基础设施（`src/storage.ts`）、全量对象字典 DDL（`src/schema.ts`）、内容对象库（`src/content.ts`）与资料摄入服务（`src/sources.ts`）。该服务登记调用方提供的字节与解析结果，不自行获取网页或解析文档。
 
 ### 用法
 
@@ -94,7 +95,7 @@ const visible = listVisibleContentObjects(db, project.project_id);
 
 ### 运行时要求
 
-- 使用 Node 内置 `node:sqlite`（`DatabaseSync`/`StatementSync`，自 v22.5 可用），运行时零新依赖；已在 Node v26.5.1 验证，与 package.json engines（Node ≥ 23.6）一致。
+- 使用 Node 内置 `node:sqlite`（`DatabaseSync`/`StatementSync`），运行时零新依赖；本项目运行要求以 package.json engines 为准（Node ≥ 23.6）。
 - 数据库文件须位于支持 WAL 的本地文件系统；openDatabase 回读失败会拒绝该连接（环境问题不被静默降级）。
 - 质量门槛字段命名为 `min_quality`（默认 0.5），与其余字典风格字段保持 snake_case。
 
@@ -108,7 +109,7 @@ const visible = listVisibleContentObjects(db, project.project_id);
 ### 设计引用
 
 - v0.2 §3.1/§3.2/§3.3：来源与版本、去重与访问边界、解析块与原文映射；对象地址只由宿主解析、项目内 hash 去重。
-- v0.2 §7.4/§8.1：操作单元、临时对象先写后登记、lease_generation（operation 表已建列，登记逻辑属后续工作包）、短事务与 SQLITE_BUSY、foreign_keys 回读。
+- v0.2 §7.4/§8.1：操作单元、临时对象先写后登记、lease_generation（operation 表与 P5 操作模块已有实现，端到端接线待完成）、短事务与 SQLITE_BUSY、foreign_keys 回读。
 - v0.2 §10：数据约束落实——组合键第一责任层、外键职责边界；§11.1：A01/A02/A03/A21 验收用例。
 - docs/contracts/object-dictionary.md：全部 23 个业务对象（Project 至 Operation）的字段、写入口径与枚举，DDL 逐对象建模并附 schema_meta 版本表。
 
@@ -122,7 +123,7 @@ const visible = listVisibleContentObjects(db, project.project_id);
 - `snapshot.ts`：快照封存（全链完整性核对 → 确定性 manifest hash）、撤销（§5.1）。
 - `report.ts`：报告树结构校验（产出 ValidationFinding）、引用清单确定性编号、报告修订组装（tree_hash / citation_manifest_hash；§6.1/§6.2）。
 
-测试：test/canonical、evidence、dependencies、snapshot、report 共 72 用例。
+对应测试文件：test/canonical.test.ts、evidence.test.ts、dependencies.test.ts、snapshot.test.ts、report.test.ts。测试通过情况以实际执行记录为准。
 
 ### 待契约确认的口径（实现已在代码注释标注）
 
@@ -131,3 +132,27 @@ const visible = listVisibleContentObjects(db, project.project_id);
 - 只有反驳、无通过支持 → insufficient。
 - ClaimScope 结构未冻结：版本排除用 `exclude_version:<label>` 条件约定；时间区间比较待 scope 结构化。
 - table 单元以“声明 evidence_link_revision_ids”作为承载事实的结构标志（§6.1 单元类型系统未冻结）。
+
+## 操作记录与幂等层（P5，基础模块）
+
+`src/operations.ts` 基于 P2 SQLite 与短事务实现操作记录，不自行执行外部动作。已有 `test/operations.test.ts`；当前模块尚未由 `src/index.ts` 再导出，调用方需直接从 `src/operations.ts` 导入。
+
+- `computeIntentHash` / `beginOperation`：按请求语义生成 hash，同键同语义返回既有操作，同键异义拒绝；新建路径检查 `expected_control_revision`。
+- `claimLease` / `submitResult`：领取租约、递增尝试次数，提交时检查当前 `lease_generation`，拒绝过期结果。
+- `markRunning` / `markReconciling` / `resolveReconciliation`：记录执行中与结果不明状态；`reconciling` 只能经过结果核对出口处理，不能盲目重放。
+- `cancelOperation` / `bumpGeneration`：取消或提升租约代次，使在途旧回执失效。
+- `inspectOperation` / `purgeExpiredIdempotencyKeys`：查询真实状态、按调用方给定截止时间清理过期终态记录。
+
+测试定义覆盖 A22（过期回执）、A23（幂等重放与冲突）、A24（结果核对），以及 revision 检查、状态门、取消、清理与事务回滚。测试文件存在不等于本次已执行通过。
+
+当前实现不包含自动恢复调度器、宿主工具适配、任务执行器或完整研究流程接线。外部动作须由调用方在数据库写事务之外执行，再登记其结果；尚不能宣称 P5 端到端恢复验收通过。
+
+### 待契约确认的实现口径
+
+- 过期 generation 回执归入 `REVISION_CONFLICT`（`lease_generation_mismatch`）。
+- `reconciling` 仅由 `resolveReconciliation` 离开，不接受直接 `submitResult`。
+- 终态操作的重复回执、取消与 generation 提升返回既有记录，不覆盖已有回执。
+- `markRunning` / `markReconciling` 的 `note` 只检查类型，不持久化；具体字段落点待确认。
+- 幂等键清理以 `updated_at` 为保留期基准；清理窗口由调用方决定。
+
+以上口径记录现有实现，不替代对冻结契约的正式修订。

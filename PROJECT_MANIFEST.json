@@ -1,7 +1,7 @@
 {
   "manifest_version": "1.0",
   "project": "personal-research-assistant",
-  "stage": "design_contracts_and_conversation_prototype",
+  "stage": "conversation_prototype_and_research_core_foundations",
   "entrypoints": {
     "human": "README.md",
     "chat_onboarding": "CHAT_START.md",
@@ -16,7 +16,10 @@
     "schema_check": "node profiles/tools/validate-profile.mjs <profiles...>",
     "protocol_status": "p0_contract_frozen"
   },
-  "samples": ["samples/STARTER.md", "samples/expected-results.md"],
+  "samples": [
+    "samples/STARTER.md",
+    "samples/expected-results.md"
+  ],
   "workflows": [
     "workflows/research/document-reading.md",
     "workflows/research/topic-comparison.md",
@@ -35,7 +38,7 @@
     "trial_expected_results",
     "architecture_design",
     "contract_frozen_p0",
-    "research_core_skeleton"
+    "research_core_foundations"
   ],
   "contracts": {
     "anchor_schema": "contracts/schemas/evidence-anchor.schema.json",
@@ -61,18 +64,29 @@
       "claim_revision_and_evidence_rules",
       "dependency_dag_checks",
       "snapshot_seal_and_revoke",
-      "report_tree_validation_and_citation_manifest"
+      "report_tree_validation_and_citation_manifest",
+      "operations_idempotency_layer"
     ],
     "not_implemented": [
       "validation_service_v0_v4",
-      "operations_idempotency_layer",
       "storage_wiring_for_evidence_logic",
       "retrieval_service",
-      "openclaw_adapter"
+      "openclaw_adapter",
+      "task_executor_and_end_to_end_recovery"
     ],
-    "check_command": "npm install && npm run typecheck && npm test"
+    "check_command": "npm install && npm run typecheck && npm test",
+    "integration_pending": [
+      "operations_public_barrel_export",
+      "operations_runtime_and_task_wiring"
+    ],
+    "implementation_scope": "Module implementations and test definitions; not an end-to-end runtime or acceptance result."
   },
-  "planned_components": ["openclaw_adapter", "research_core_services", "local_setup_ui"],
+  "planned_components": [
+    "openclaw_adapter",
+    "research_core_services",
+    "local_setup_ui"
+  ],
   "runtime_implemented": false,
-  "automatic_installation": false
+  "automatic_installation": false,
+  "status_basis_commit": "e1b3bc327b4ca122af4ef69cceb26c6ffd642d78"
 }

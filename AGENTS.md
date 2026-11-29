@@ -1,6 +1,6 @@
 # Project guidance
 
-This repository is a design and conversational-onboarding prototype for a personal research assistant. Start with README.md, CHAT_START.md, PROJECT_MANIFEST.json, and docs/ARCHITECTURE.md. Frozen contract artifacts live under contracts/ and docs/contracts/; versioned design documents live under docs/design/.
+This repository contains a conversational-onboarding prototype and implemented Research Core foundations for a personal research assistant. The core includes storage and source ingestion (P2), evidence/snapshot/report pure logic (P3/P4), and an operations/idempotency module (P5); a complete local runtime is not yet available. Start with README.md, CHAT_START.md, PROJECT_MANIFEST.json, and docs/ARCHITECTURE.md. Frozen contract artifacts live under contracts/ and docs/contracts/; versioned design documents live under docs/design/.
 
 ## Scope
 
@@ -16,7 +16,7 @@ This repository is a design and conversational-onboarding prototype for a person
 - Resolve relative file links and manifest paths against the repository.
 - JSON examples must parse. A profile's primary workflow must be enabled; unbound examples must not claim a running instance.
 - Starter materials are fictional, project-authored examples. Keep them clearly labeled and avoid factual claims about real products.
-- Available checks: `node profiles/tools/validate-profile.mjs <profile.json ...>` validates profile structure and cross-field rules; in `research-core/`, `npm install && npm run typecheck && npm test` runs the codepoint span, quote-hash, and anchor checks (requires Node 22+ for native TypeScript). JSON Schema files use Draft 2020-12; ajv-cli does not support that draft, so validate with ajv v8 (`ajv/dist/2020`) when needed. Use checks appropriate to each change and report their limits.
+- Available checks: `node profiles/tools/validate-profile.mjs <profile.json ...>` validates profile structure and cross-field rules; in `research-core/`, `npm install && npm run typecheck && npm test` runs the core checks for codepoint spans, quote hashes, anchors, storage/ingestion, evidence/report logic, and operations/idempotency (requires Node >=23.6, matching research-core/package.json engines). JSON Schema files use Draft 2020-12; ajv-cli does not support that draft, so validate with ajv v8 (`ajv/dist/2020`) when needed. Use checks appropriate to each change and report their limits. For documentation-only updates, validate JSON, repository paths and status consistency; do not report core tests as passed without an actual execution record.
 
 ## Publishing
 
