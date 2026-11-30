@@ -1,0 +1,128 @@
+{
+  "title": "组件甲 2.1 与组件乙 1.4 对比（公开模拟样例）",
+  "authored_by": "fixture:starter-comparison@1",
+  "questions": [
+    { "id": "q_import", "text": "资料导入" },
+    { "id": "q_local", "text": "本地模型链路" },
+    { "id": "q_cite", "text": "引用能力" },
+    { "id": "q_recommend", "text": "选型建议" },
+    { "id": "q_perf", "text": "性能与硬件" },
+    { "id": "q_network", "text": "遥测与网络行为" }
+  ],
+  "sources": [
+    { "key": "A", "title": "组件甲 2.1 说明", "path": "../../samples/STARTER.md", "section": "资料 A：组件甲 2.1 说明" },
+    { "key": "B", "title": "组件乙 1.4 说明", "path": "../../samples/STARTER.md", "section": "资料 B：组件乙 1.4 说明" }
+  ],
+  "claims": [
+    {
+      "key": "a_import", "question": "q_import", "kind": "reported_fact",
+      "statement": "组件甲 2.1 支持 Markdown 和文本 PDF 导入，扫描 PDF 的 OCR 尚未提供。",
+      "scope": { "object": "组件甲", "version": "2.1" },
+      "evidence": [
+        { "source": "A", "quote": "组件甲 2.1 提供 Markdown 和文本 PDF 的导入、全文检索及段落引用。" },
+        { "source": "A", "quote": "扫描 PDF 的 OCR 尚未提供。" }
+      ]
+    },
+    {
+      "key": "b_import", "question": "q_import", "kind": "reported_fact",
+      "statement": "组件乙 1.4 支持 Markdown、文本 PDF 和扫描 PDF 导入；扫描件使用本地 OCR，识别质量低的页会标记为待复核。",
+      "scope": { "object": "组件乙", "version": "1.4" },
+      "evidence": [
+        { "source": "B", "quote": "组件乙 1.4 提供 Markdown、文本 PDF 和扫描 PDF 的导入。" },
+        { "source": "B", "quote": "扫描 PDF 使用本地 OCR；识别质量低的页会标记为待复核。" }
+      ]
+    },
+    {
+      "key": "a_local", "question": "q_local", "kind": "reported_fact",
+      "statement": "组件甲 2.1 支持本地 embedding 模型，但默认重排服务为远端接口，资料未提供本地重排配置。",
+      "scope": { "object": "组件甲", "version": "2.1", "conditions": ["默认配置"] },
+      "evidence": [
+        { "source": "A", "quote": "组件甲 2.1 支持本地 embedding 模型。" },
+        { "source": "A", "quote": "默认重排服务为远端接口；本说明未提供本地重排配置" }
+      ]
+    },
+    {
+      "key": "b_local", "question": "q_local", "kind": "reported_fact",
+      "statement": "组件乙 1.4 的参考配置中，生成模型、embedding 和重排都指向本地端点；资料说明这不构成整条系统完全离线的验证。",
+      "scope": { "object": "组件乙", "version": "1.4", "conditions": ["参考配置"] },
+      "evidence": [
+        { "source": "B", "quote": "生成模型、embedding 和重排都指向本地端点" },
+        { "source": "B", "quote": "因此不构成整条系统完全离线的验证" }
+      ]
+    },
+    {
+      "key": "a_cite", "question": "q_cite", "kind": "reported_fact",
+      "statement": "组件甲 2.1 的引用包含资料版本和段落位置。",
+      "scope": { "object": "组件甲", "version": "2.1" },
+      "evidence": [{ "source": "A", "quote": "引用包含资料版本和段落位置。" }]
+    },
+    {
+      "key": "b_cite", "question": "q_cite", "kind": "reported_fact",
+      "statement": "组件乙 1.4 支持段落引用，但文档重新解析后旧引用能否保持有效尚未验证。",
+      "scope": { "object": "组件乙", "version": "1.4" },
+      "evidence": [
+        { "source": "B", "quote": "报告支持 Markdown 输出和段落引用" },
+        { "source": "B", "quote": "文档重新解析后旧引用能否保持有效尚未验证。" }
+      ]
+    },
+    {
+      "key": "inf_scan", "question": "q_import", "kind": "inference",
+      "statement": "就“偶尔读取扫描 PDF”的需求而言，按两份资料所述只有组件乙覆盖扫描件导入。",
+      "depends_on": [
+        { "claim": "a_import", "rationale": "组件甲尚未提供扫描 PDF 的 OCR。" },
+        { "claim": "b_import", "rationale": "组件乙支持扫描 PDF 并使用本地 OCR。" }
+      ]
+    },
+    {
+      "key": "inf_local", "question": "q_local", "kind": "inference",
+      "statement": "两份资料都不足以认定整条系统完全离线；在资料描述的配置范围内，组件乙的模型链路本地化程度更高。",
+      "depends_on": [
+        { "claim": "a_local", "rationale": "组件甲默认使用远端重排。" },
+        { "claim": "b_local", "rationale": "组件乙参考配置三段均为本地端点，但资料自身否认这是完全离线验证。" }
+      ]
+    },
+    {
+      "key": "rec", "question": "q_recommend", "kind": "recommendation",
+      "statement": "若扫描 PDF 与本地处理是硬性要求，优先评估组件乙 1.4，并先自行核实遥测、插件的网络行为与重新解析后的引用稳定性；若扫描件极少且可接受远端重排，组件甲 2.1 也可纳入比较。",
+      "depends_on": [
+        { "claim": "inf_scan", "rationale": "扫描件覆盖是区分点。" },
+        { "claim": "inf_local", "rationale": "本地化程度是用户偏好。" },
+        { "claim": "b_cite", "type": "qualification", "rationale": "组件乙重解析后的引用稳定性未验证，需作为前置核实项。" }
+      ]
+    }
+  ],
+  "outline": [
+    { "heading": "结论" },
+    { "claim": "rec" },
+    { "heading": "对比" },
+    {
+      "table": {
+        "caption": "三个维度一览",
+        "columns": [
+          { "key": "dim", "label": "维度" },
+          { "key": "a", "label": "组件甲 2.1" },
+          { "key": "b", "label": "组件乙 1.4" }
+        ],
+        "rows": [
+          { "dim": "资料导入", "a": { "value": "Markdown、文本 PDF；无 OCR", "claim": "a_import" }, "b": { "value": "另含扫描 PDF（本地 OCR）", "claim": "b_import" } },
+          { "dim": "本地模型链路", "a": { "value": "本地 embedding；默认远端重排", "claim": "a_local" }, "b": { "value": "参考配置三段均本地", "claim": "b_local" } },
+          { "dim": "引用", "a": { "value": "含版本与段落位置", "claim": "a_cite" }, "b": { "value": "段落引用；重解析稳定性未验证", "claim": "b_cite" } }
+        ]
+      }
+    },
+    { "heading": "资料导入" },
+    { "claim": "a_import" },
+    { "claim": "b_import" },
+    { "claim": "inf_scan" },
+    { "heading": "本地模型链路" },
+    { "claim": "a_local" },
+    { "claim": "b_local" },
+    { "claim": "inf_local" },
+    { "heading": "引用能力" },
+    { "claim": "a_cite" },
+    { "claim": "b_cite" },
+    { "heading": "资料未回答的问题" },
+    { "gap": "q_perf", "reason": "两份资料都没有提供吞吐、准确率或硬件基准测试，无法比较性能或给出硬件要求。" },
+    { "gap": "q_network", "reason": "资料 A 未说明遥测或更新检查的网络行为；资料 B 未覆盖所有插件、遥测或浏览器网络行为。" }
+  ]
+}

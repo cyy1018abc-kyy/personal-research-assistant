@@ -26,7 +26,8 @@ Research Core 的基础实现：把设计文档中已冻结的基础不变量落
 
 - `npm install` — 安装 devDependencies（仅 typescript 与 @types/node）。
 - `npm run typecheck` — `tsc --noEmit`，零错误为通过。
-- `npm test` — `node --test "test/**/*.test.ts"`，由 Node 原生类型剥离直接运行 .ts 测试（需要 Node ≥ 23.6，与 package.json engines 一致）。覆盖引用基础工具、P2、P3/P4 与 P5；实际用例数量和通过情况以执行输出为准。不经过 build，dist/ 不参与测试。
+- `npm test` — `node --test "test/**/*.test.ts"`，由 Node 原生类型剥离直接运行 .ts 测试（需要 Node ≥ 22.18，与 package.json engines 一致；运行时会打印 node:sqlite 的 ExperimentalWarning，可忽略）。不经过 build，dist/ 不参与测试。
+- `npm run report -- <plan.json> [--out <dir>]` — 执行研究计划，生成带引用的 Markdown 报告（见下文“端到端最小切片”）。
 - `npm run build` — `tsc` 输出到 dist/；源码中的 `.ts` 相对导入说明符在产物中重写为 `.js`（`rewriteRelativeImportExtensions`）。dist/ 已被仓库 .gitignore 排除。
 
 运行环境说明：源码相对导入使用真实 `.ts` 扩展名（Node 运行 .ts 时不改写导入说明符，必须按真实路径解析）；tsconfig 同时启用 `rewriteRelativeImportExtensions` 保证 tsc 构建产物可用，`erasableSyntaxOnly` 保证源码只含 Node 类型剥离支持的可擦除语法。
@@ -95,7 +96,7 @@ const visible = listVisibleContentObjects(db, project.project_id);
 
 ### 运行时要求
 
-- 使用 Node 内置 `node:sqlite`（`DatabaseSync`/`StatementSync`），运行时零新依赖；本项目运行要求以 package.json engines 为准（Node ≥ 23.6）。
+- 使用 Node 内置 `node:sqlite`（`DatabaseSync`/`StatementSync`），运行时零新依赖；本项目运行要求以 package.json engines 为准（Node ≥ 22.18）。
 - 数据库文件须位于支持 WAL 的本地文件系统；openDatabase 回读失败会拒绝该连接（环境问题不被静默降级）。
 - 质量门槛字段命名为 `min_quality`（默认 0.5），与其余字典风格字段保持 snake_case。
 
@@ -123,7 +124,7 @@ const visible = listVisibleContentObjects(db, project.project_id);
 - `snapshot.ts`：快照封存（全链完整性核对 → 确定性 manifest hash）、撤销（§5.1）。
 - `report.ts`：报告树结构校验（产出 ValidationFinding）、引用清单确定性编号、报告修订组装（tree_hash / citation_manifest_hash；§6.1/§6.2）。
 
-对应测试文件：test/canonical.test.ts、evidence.test.ts、dependencies.test.ts、snapshot.test.ts、report.test.ts。测试通过情况以实际执行记录为准。
+对应测试文件：test/canonical.test.ts、evidence.test.ts、dependencies.test.ts、snapshot.test.ts、report.test.ts。
 
 ### 待契约确认的口径（实现已在代码注释标注）
 
@@ -135,7 +136,7 @@ const visible = listVisibleContentObjects(db, project.project_id);
 
 ## 操作记录与幂等层（P5，基础模块）
 
-`src/operations.ts` 基于 P2 SQLite 与短事务实现操作记录，不自行执行外部动作。已有 `test/operations.test.ts`；当前模块尚未由 `src/index.ts` 再导出，调用方需直接从 `src/operations.ts` 导入。
+`src/operations.ts` 基于 P2 SQLite 与短事务实现操作记录，不自行执行外部动作；测试见 `test/operations.test.ts`。
 
 - `computeIntentHash` / `beginOperation`：按请求语义生成 hash，同键同语义返回既有操作，同键异义拒绝；新建路径检查 `expected_control_revision`。
 - `claimLease` / `submitResult`：领取租约、递增尝试次数，提交时检查当前 `lease_generation`，拒绝过期结果。
@@ -143,7 +144,7 @@ const visible = listVisibleContentObjects(db, project.project_id);
 - `cancelOperation` / `bumpGeneration`：取消或提升租约代次，使在途旧回执失效。
 - `inspectOperation` / `purgeExpiredIdempotencyKeys`：查询真实状态、按调用方给定截止时间清理过期终态记录。
 
-测试定义覆盖 A22（过期回执）、A23（幂等重放与冲突）、A24（结果核对），以及 revision 检查、状态门、取消、清理与事务回滚。测试文件存在不等于本次已执行通过。
+测试覆盖 A22（过期回执）、A23（幂等重放与冲突）、A24（结果核对），以及 revision 检查、状态门、取消、清理与事务回滚。
 
 当前实现不包含自动恢复调度器、宿主工具适配、任务执行器或完整研究流程接线。外部动作须由调用方在数据库写事务之外执行，再登记其结果；尚不能宣称 P5 端到端恢复验收通过。
 
@@ -156,3 +157,42 @@ const visible = listVisibleContentObjects(db, project.project_id);
 - 幂等键清理以 `updated_at` 为保留期基准；清理窗口由调用方决定。
 
 以上口径记录现有实现，不替代对冻结契约的正式修订。
+
+## 端到端最小切片
+
+把上述模块接成一条可运行路径。输入是一份 JSON 研究计划，输出是带逐字引用的 Markdown 报告草稿。
+
+```bash
+npm run report -- fixtures/starter-comparison.plan.json
+```
+
+默认写到 `data/runs/<时间戳>/`（已被 .gitignore 排除）：`research.db`、`objects/` 与 `report.md`。复核发现问题时退出码为 2。
+
+### 研究计划格式（`src/research/run-plan.ts` 的 `ResearchPlan`）
+
+| 字段 | 内容 |
+| --- | --- |
+| `title`、`authored_by` | 报告标题；候选结论的产生方式（写入 `authored_by`） |
+| `questions` | `{ id, text }`；结论与缺口按 id 归属 |
+| `sources` | `{ key, title, path, section? }`；路径相对计划文件，`section` 可只取文件中的一节 |
+| `claims` | `{ key, question, kind, statement, scope?, evidence?, depends_on? }`；`evidence` 为 `{ source, quote, relation? }`，引文必须在该资料中**逐字且只出现一次**；`depends_on` 为 `{ claim, type?, rationale }` |
+| `outline` | 报告大纲：`{ heading }`、`{ text }`、`{ claim }`、`{ gap, reason }`、`{ conflict: [...] }`、`{ table: { caption?, columns, rows } }` |
+
+计划只提供措辞、类型、引文与依赖；所有 ID、span、hash 与结论状态由服务生成或计算。
+
+### 模块
+
+- `src/parse/markdown.ts`：Markdown → 稳定原文块（标题、段落、列表项、引用块、代码块；NFC + LF）；`extractMarkdownSection` 截取一节。
+- `src/research/store.ts`：证据存储接线。`registerAnchor` 在块中按码点定位引文（找不到或多处出现 → `ANCHOR_MISMATCH`，不猜测位置），重算 hash 并 `verifyAnchor` 后写入；结论、证据关系、依赖、快照、报告修订与引用清单落库；`refreshEpistemicStatus` 按 §4.3 规则重算状态。
+- `src/render/markdown.ts`：ReportTree → 受约束 Markdown；事实措辞只取自结论修订，文本全部转义，不输出原始 HTML；末尾逐条列出资料、小节与逐字引文。
+- `src/research/check.ts`：产物复核——树/清单/产物 hash 与报告修订一致、锚点从数据库读回后对原文重新核对、锚点版本属于快照、正文引用编号与清单一一对应。不做语义复核。
+- `src/research/run-plan.ts`：计划执行器，串起摄入 → 锚点/结论/依赖 → 状态 → 封存 → 树校验 → 清单 → 渲染与保存 → 复核。
+
+测试：`test/research-loop.test.ts`（样例端到端、确定性渲染、引文不存在/重复、篡改正文与原文块的检出、转义）。
+
+### 已知限制
+
+- 没有复核记录接入，结论状态均为“待复核”，报告 `delivery_status` 恒为 `draft`。
+- ReportTree 正文未持久化（只存 hash 与引用清单）；重启后无法仅凭数据库重渲染。
+- 每次运行新建项目；未接 operations 幂等、授权与 `policy_epoch` 检查。
+- 只解析 Markdown/纯文本；PDF 需要先解析为文本块。

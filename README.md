@@ -2,7 +2,7 @@
 
 通过普通聊天配置适合自己的研究与知识管理助理。
 
-**当前阶段：对话流程原型与研究内核基础实现。** 本仓库提供上手说明、配置 Schema、工作流模板、公开样例、P0 契约文档，以及资料存储与摄入、证据与报告逻辑、操作记录与幂等层的代码和测试。完整本地运行服务、图形化导入向导与 OpenClaw 适配尚未实现。
+**当前阶段：对话上手原型 + 研究内核，可用公开样例离线生成带引用的 Markdown 报告草稿；尚无聊天宿主接入和本地运行服务。** 详细状态见 [架构文档的“当前实现状态”](docs/ARCHITECTURE.md#当前实现状态)。
 
 ## 从这里开始
 
@@ -52,16 +52,15 @@
 | [samples/STARTER.md](samples/STARTER.md) | 可直接复制的模拟资料与首个任务 |
 | [samples/expected-results.md](samples/expected-results.md) | 样例预期结果与自检对照 |
 | [contracts/](contracts/) | P0 契约冻结：锚点 Schema、对象字典、错误码与接口清单 |
-| [research-core/](research-core/) | 引用校验、资料存储与摄入、证据与报告逻辑、操作记录与幂等层及测试 |
+| [research-core/](research-core/) | 研究内核：资料摄入、证据与报告逻辑、操作记录，以及从研究计划生成带引用报告的执行器 |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 产品边界、研究内核和实施路线 |
 | [docs/README.md](docs/README.md) | 全部架构、30 天计划、完整蓝图与研究资料索引 |
 | [docs/design/](docs/design/) | 设计文档 v0.1–v0.3 归档全文 |
 | [AGENTS.md](AGENTS.md) | 面向编程智能体的维护说明 |
+| [LICENSE](LICENSE) | MIT 许可证 |
 
 ## 下一步
 
-实施方案见 [下一阶段：可恢复的研究闭环与聊天宿主接入](docs/planning/next-stage-research-loop-v0.1.md) 和 [N01–N10 任务表](docs/planning/next-stage-tasks-v0.1.csv)。先完成持久化与接口设计，再验收工程闭环（G1）及真实聊天宿主体验（G2）；当前为方案阶段。
-
-配置 Schema、三个工作流模板与 P0 契约文档已就位，P2–P4 的存储、资料及纯逻辑模块和 P5 操作记录与幂等模块已有实现。接下来：邀请首用者检验对话上手流程；验证 OpenClaw 适配（P1）；补齐证据逻辑的存储接线、验证服务与检索服务，连接操作恢复流程，完成“资料导入 → 证据 → 带引用报告”的端到端验收。基础模块存在及其测试文件齐备，不等于完整工作包或本地运行已验收。
+当前进展与下一步候选统一维护在 [当前实现状态](docs/ARCHITECTURE.md#当前实现状态)；长期实施方案见 [下一阶段方案](docs/planning/next-stage-research-loop-v0.1.md)。
 
 欢迎通过 Issues 反馈上手中断的位置、希望改善的工作流和配置迁移需求。请使用模拟资料描述问题，不在公开 Issue 中附上凭据或私人文档。

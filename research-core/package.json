@@ -7,10 +7,11 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "node --test \"test/**/*.test.ts\"",
-    "build": "tsc"
+    "build": "tsc",
+    "report": "node scripts/run-plan.ts"
   },
   "engines": {
-    "node": ">=23.6"
+    "node": ">=22.18"
   },
   "devDependencies": {
     "typescript": "^5.8.0",
